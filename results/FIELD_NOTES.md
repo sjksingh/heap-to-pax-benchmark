@@ -304,10 +304,3 @@ depends," and we have the numbers to show why.
 (543ms) differ mainly because of cache warming — the first touch of those heap/index
 pages pulled them from disk; the second found them already cached. Not a contradiction,
 but worth being explicit about so the two numbers don't look inconsistent.
-
-## Attribution
-
-Both of us are accountable for what ends up in the post — this file exists so
-none of the reasoning developed live during the actual run gets lost or
-paraphrased incorrectly later. Pull from here directly when writing the
-"why" sections of the blog rather than reconstructing from memory.
