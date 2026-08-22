@@ -11,24 +11,30 @@ the numbers yourself — or run it on your own hardware and open a PR with your 
 
 ```
 heap-to-pax-benchmark/
-├── docker-compose.yml     # PostgreSQL 17, ClickHouse, CrateDB, CedarDB — one stack
-├── sql/                   # Schema per engine
-│   ├── postgres_schema.sql   (also used for CedarDB — Postgres wire protocol compatible)
-│   ├── clickhouse_schema.sql
-│   └── cratedb_schema.sql
+├── docker-compose.yml # PostgreSQL 17, ClickHouse, CrateDB, CedarDB — one stack
+├── sql/ # Schema per engine
+│ ├── postgres_schema.sql (also used for CedarDB — Postgres wire protocol compatible)
+│ ├── clickhouse_schema.sql
+│ └── cratedb_schema.sql
 ├── scripts/
-│   ├── load_data.sh       # Downloads the dataset and loads all four engines
-│   └── benchmark.sh       # Runs the same 3 queries against all four, times each
+│ ├── load_data.sh # Downloads the dataset and loads all four engines
+│ └── benchmark.sh # Runs the same 3 queries against all four, times each
 └── results/
-    └── RESULTS.md         # Captured runs — hardware, versions, timings
+└── RESULTS.md # Captured runs — hardware, versions, timings
 ```
+
 
 ## Dataset
 
-[UK HM Land Registry "Price Paid Data" — 2023](https://www.gov.uk/government/collections/price-paid-data).
-Public, real, and reproducible: **860,931 property transaction records**, 16 columns
+[UK HM Land Registry "Price Paid Data" — complete history since 1995](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads)
+(`pp-complete.csv`). Public, real, and reproducible: **20M+ property transaction
+records** (it grows monthly — exact count depends on when you run this), 16 columns
 (price, transaction date, address fields, tenure, property type, new-build flag).
-Released under the Open Government Licence.
+File is 5GB+. Released under the Open Government Licence.
+
+Because the row count grows every month, `load_data.sh` validates against a floor
+(20M rows) rather than an exact target — don't be surprised if your count is higher
+than what's in `RESULTS.md`.
 
 ## Requirements
 
@@ -79,21 +85,34 @@ idiom for the same task.
 - **ClickHouse UPDATE is asynchronous.** `ALTER TABLE ... UPDATE` returns as soon as the
   mutation is *queued*, not once it's applied. The timing for that step measures
   acceptance latency, not completion — called out explicitly in the results.
-- **860k rows is a moderate dataset**, deliberately chosen to be big enough to show real
-  differences but small enough that anyone can download and run this on a laptop.
-  ClickHouse's advantage widens further at billion-row scale — this repo doesn't claim
-  to show that.
+- **31.4M rows is a real-world-scale dataset**, big enough to show meaningful
+  architectural differences while still being downloadable and runnable on a single
+  EC2 instance. ClickHouse's advantage widens further at billion-row scale — this repo
+  doesn't claim to show that.
+- **CrateDB was tested single-node.** A 4-shard fan-out on one machine is not the same
+  as a distributed cluster — this benchmark doesn't test CrateDB's distributed query
+  or replication behavior.
+- **CedarDB's HTAP claim was not tested here.** We did not run concurrent OLTP writes
+  and OLAP reads against it — only sequential load-then-query, same as the other three.
 
-## Contributing your own run
+## Troubleshooting
 
-Ran this on different hardware or a bigger dataset? Open a PR adding your run to
-`results/RESULTS.md` with your host spec included. More data points make the comparison
-more useful to everyone, not less credible for the original author.
-
-## License
-
-MIT for the code in this repo. Dataset is UK Crown copyright under the Open Government
-Licence v3.0.
+- **Download fails / hangs / stops silently.** The Land Registry's S3-website endpoint
+  does an internal redirect and the target hostname has changed before (`prod` →
+  `prod1`, previously `prod2`). `load_data.sh` now tries a primary URL, falls back to a
+  second, and verifies both the byte size and row count before trusting the file —
+  if both fail, it will tell you explicitly and point you to the official download page
+  (https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads) to
+  grab the file by hand and drop it at `data/pp-complete.csv`.
+- **CrateDB's `COPY FROM` fails.** CrateDB reads the same locally-downloaded file as
+  the other three engines, mounted read-only at `/host_data` inside its container
+  (kept separate from CrateDB's own internal `/data` volume). If this fails, confirm
+  `./data:/host_data:ro` is present under the `cratedb` service in `docker-compose.yml`
+  and that `pp-complete.csv` actually exists in `./data` on the host.
+- **Row counts don't match after loading.** `load_data.sh` checks this automatically
+  per engine and will fail loudly rather than let you benchmark against a partially
+  loaded table. If you see a failure here, check `docker logs <container>` for that
+  engine before re-running.
 
 ## Optional: testing "PostgreSQL is index-rich, this isn't a fair test"
 
@@ -118,3 +137,14 @@ prediction.
 ./scripts/teardown.sh                # stops containers, removes volumes, keeps the dataset
 ./scripts/teardown.sh --purge-data   # also deletes the downloaded CSV (next load re-downloads ~5GB)
 ```
+
+## Contributing your own run
+
+Ran this on different hardware or a bigger dataset? Open a PR adding your run to
+`results/RESULTS.md` with your host spec included. More data points make the comparison
+more useful to everyone, not less credible for the original author.
+
+## License
+
+MIT for the code in this repo. Dataset is UK Crown copyright under the Open Government
+Licence v3.0.
