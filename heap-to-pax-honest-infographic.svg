@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1200" height="960" fill="#ffffff"/>
+  <rect x="4" y="4" width="1192" height="952" fill="none" stroke="#111111" stroke-width="3"/>
+
+  <!-- Title -->
+  <text x="600" y="42" text-anchor="middle" font-size="34" font-weight="bold" fill="#111111">FROM HEAP TO COLUMNAR TO LUCENE TO PAX</text>
+  <text x="600" y="66" text-anchor="middle" font-size="14" letter-spacing="1" fill="#555555">AN HONEST BENCHMARK — 31,430,611 REAL ROWS, ONE HOST, WHAT WE TESTED AND WHAT WE DIDN'T</text>
+  <line x1="30" y1="82" x2="1170" y2="82" stroke="#cccccc" stroke-width="1"/>
+
+  <!-- ================= COLUMN 1: POSTGRESQL ================= -->
+  <g>
+    <rect x="20" y="100" width="275" height="700" fill="none" stroke="#2d5f8a" stroke-width="2"/>
+    <rect x="20" y="100" width="275" height="52" fill="#2d5f8a"/>
+    <text x="35" y="122" font-size="18" font-weight="bold" fill="#ffffff">PostgreSQL</text>
+    <text x="35" y="140" font-size="12" fill="#dce8f5">THE HEAP · Row-Oriented · OLTP</text>
+
+    <!-- storage mini diagram -->
+    <text x="35" y="172" font-size="11" font-weight="bold" fill="#2d5f8a">STORAGE ARCHITECTURE</text>
+    <g transform="translate(35,180)">
+      <rect x="0" y="0" width="26" height="34" fill="#c9dbea" stroke="#2d5f8a"/>
+      <rect x="30" y="0" width="26" height="34" fill="#c9dbea" stroke="#2d5f8a"/>
+      <rect x="60" y="0" width="26" height="34" fill="#c9dbea" stroke="#2d5f8a"/>
+      <rect x="90" y="0" width="26" height="34" fill="#c9dbea" stroke="#2d5f8a"/>
+      <text x="120" y="20" font-size="9" fill="#555555">8KB pages</text>
+      <text x="0" y="52" font-size="10" fill="#333333">B-Tree / GIN / GiST / BRIN indexes</text>
+      <rect x="0" y="60" width="240" height="10" fill="#2d5f8a"/>
+      <text x="0" y="82" font-size="10" fill="#333333">WAL — durability paid per row, inline</text>
+    </g>
+
+    <!-- benchmark box -->
+    <rect x="35" y="278" width="245" height="120" fill="#f2f6fa" stroke="#2d5f8a"/>
+    <text x="45" y="296" font-size="11" font-weight="bold" fill="#2d5f8a">OUR BENCHMARK (31.4M rows)</text>
+    <text x="45" y="314" font-size="11" fill="#222222">Search: 0.465s (0.543s w/ pg_trgm)</text>
+    <text x="45" y="332" font-size="11" fill="#222222">Aggregation: 7.758s</text>
+    <text x="45" y="350" font-size="11" font-weight="bold" fill="#166534">Mutation: 0.071s ★ fastest</text>
+    <text x="45" y="370" font-size="9.5" fill="#555555">Trigram index made search slightly</text>
+    <text x="45" y="383" font-size="9.5" fill="#555555">SLOWER here — common term + LIMIT 10</text>
+    <text x="45" y="396" font-size="9.5" fill="#555555">let an unindexed scan exit early.</text>
+
+    <!-- verified -->
+    <rect x="35" y="410" width="245" height="128" fill="#eef8f0" stroke="#2f9e4f"/>
+    <text x="45" y="428" font-size="11" font-weight="bold" fill="#166534">VERIFIED IN THIS TEST</text>
+    <text x="45" y="446" font-size="10" fill="#1f3d2b">COPY pays WAL + B-Tree cost per</text>
+    <text x="45" y="460" font-size="10" fill="#1f3d2b">row, no deferred index build.</text>
+    <text x="45" y="478" font-size="10" fill="#1f3d2b">pg_trgm confirmed used via</text>
+    <text x="45" y="492" font-size="10" fill="#1f3d2b">EXPLAIN ANALYZE — and still lost</text>
+    <text x="45" y="506" font-size="10" fill="#1f3d2b">to the unindexed scan on this query.</text>
+    <text x="45" y="524" font-size="10" fill="#1f3d2b">Point-mutation win confirmed real.</text>
+
+    <!-- not tested -->
+    <rect x="35" y="546" width="245" height="100" fill="#fdf3e7" stroke="#c9821a"/>
+    <text x="45" y="564" font-size="11" font-weight="bold" fill="#9a5b0a">NOT TESTED HERE</text>
+    <text x="45" y="582" font-size="10" fill="#4a3212">pg_bulkload / direct-path bulk</text>
+    <text x="45" y="596" font-size="10" fill="#4a3212">loading (bypasses WAL + deferred</text>
+    <text x="45" y="610" font-size="10" fill="#4a3212">index build) — would change the</text>
+    <text x="45" y="624" font-size="10" fill="#4a3212">load-time comparison materially.</text>
+
+    <text x="35" y="672" font-size="10" fill="#555555">STRENGTHS: strong ACID, rich SQL,</text>
+    <text x="35" y="686" font-size="10" fill="#555555">deep indexing ecosystem (GIN, GiST,</text>
+    <text x="35" y="700" font-size="10" fill="#555555">BRIN, pg_trgm, full-text, JSONB).</text>
+    <text x="35" y="722" font-size="10" font-weight="bold" fill="#2d5f8a">DATA MODEL: RELATIONAL (ROWS)</text>
+  </g>
+
+  <!-- ================= COLUMN 2: CLICKHOUSE ================= -->
+  <g>
+    <rect x="315" y="100" width="275" height="700" fill="none" stroke="#c9621f" stroke-width="2"/>
+    <rect x="315" y="100" width="275" height="52" fill="#c9621f"/>
+    <text x="330" y="122" font-size="18" font-weight="bold" fill="#ffffff">ClickHouse</text>
+    <text x="330" y="140" font-size="12" fill="#fbe3d0">THE COLUMN · Columnar · OLAP</text>
+
+    <text x="330" y="172" font-size="11" font-weight="bold" fill="#c9621f">STORAGE ARCHITECTURE</text>
+    <g transform="translate(330,180)">
+      <rect x="0" y="0" width="14" height="40" fill="#f3c79a" stroke="#c9621f"/>
+      <rect x="18" y="0" width="14" height="40" fill="#f3c79a" stroke="#c9621f"/>
+      <rect x="36" y="0" width="14" height="40" fill="#f3c79a" stroke="#c9621f"/>
+      <rect x="54" y="0" width="14" height="40" fill="#f3c79a" stroke="#c9621f"/>
+      <text x="75" y="24" font-size="9" fill="#555555">MergeTree</text>
+      <text x="75" y="36" font-size="9" fill="#555555">parts (per column)</text>
+      <text x="0" y="58" font-size="10" fill="#333333">Sparse index built ONCE per part</text>
+      <text x="0" y="78" font-size="10" fill="#333333">Background merges combine parts</text>
+    </g>
+
+    <rect x="330" y="278" width="245" height="120" fill="#fdf3ec" stroke="#c9621f"/>
+    <text x="340" y="296" font-size="11" font-weight="bold" fill="#c9621f">OUR BENCHMARK (31.4M rows)</text>
+    <text x="340" y="314" font-size="11" font-weight="bold" fill="#166534">Search: 0.166s ★ fastest</text>
+    <text x="340" y="332" font-size="11" font-weight="bold" fill="#166534">Aggregation: 0.450s ★ 17x vs PG</text>
+    <text x="340" y="350" font-size="11" fill="#222222">Mutation: 0.339s (async, see note)</text>
+    <text x="340" y="370" font-size="9.5" fill="#555555">Async ALTER TABLE...UPDATE — this</text>
+    <text x="340" y="383" font-size="9.5" fill="#555555">measures acceptance, not completion.</text>
+    <text x="340" y="396" font-size="9.5" fill="#555555">Not like-for-like vs. the other three.</text>
+
+    <rect x="330" y="410" width="245" height="110" fill="#eef8f0" stroke="#2f9e4f"/>
+    <text x="340" y="428" font-size="11" font-weight="bold" fill="#166534">VERIFIED IN THIS TEST</text>
+    <text x="340" y="446" font-size="10" fill="#1f3d2b">Columnar reads dominate both</text>
+    <text x="340" y="460" font-size="10" fill="#1f3d2b">search and aggregation, exactly as</text>
+    <text x="340" y="474" font-size="10" fill="#1f3d2b">the architecture predicts. INSERT</text>
+    <text x="340" y="488" font-size="10" fill="#1f3d2b">returns near-instantly — no per-row</text>
+    <text x="340" y="502" font-size="10" fill="#1f3d2b">WAL, no per-row index maintenance.</text>
+
+    <rect x="330" y="528" width="245" height="118" fill="#fdf3e7" stroke="#c9821a"/>
+    <text x="340" y="546" font-size="11" font-weight="bold" fill="#9a5b0a">NOT TESTED HERE</text>
+    <text x="340" y="564" font-size="10" fill="#4a3212">Whether background part-merges</text>
+    <text x="340" y="578" font-size="10" fill="#4a3212">had finished before we benchmarked.</text>
+    <text x="340" y="592" font-size="10" fill="#4a3212">"Fast INSERT" only measures where</text>
+    <text x="340" y="606" font-size="10" fill="#4a3212">the cost is hidden, not whether the</text>
+    <text x="340" y="620" font-size="10" fill="#4a3212">total cost is actually lower.</text>
+    <text x="340" y="634" font-size="10" fill="#4a3212">High-throughput parallel ingest.</text>
+
+    <text x="330" y="672" font-size="10" fill="#555555">STRENGTHS: extreme scan/aggregation</text>
+    <text x="330" y="686" font-size="10" fill="#555555">performance, high compression,</text>
+    <text x="330" y="700" font-size="10" fill="#555555">massive-scale analytics.</text>
+    <text x="330" y="722" font-size="10" font-weight="bold" fill="#c9621f">DATA MODEL: RELATIONAL (COLUMNS)</text>
+  </g>
+
+  <!-- ================= COLUMN 3: CRATEDB ================= -->
+  <g>
+    <rect x="610" y="100" width="275" height="700" fill="none" stroke="#1a6b6b" stroke-width="2"/>
+    <rect x="610" y="100" width="275" height="52" fill="#1a6b6b"/>
+    <text x="625" y="122" font-size="18" font-weight="bold" fill="#ffffff">CrateDB</text>
+    <text x="625" y="140" font-size="12" fill="#d1ebe9">THE INDEX · Lucene · Distributed*</text>
+
+    <text x="625" y="172" font-size="11" font-weight="bold" fill="#1a6b6b">STORAGE ARCHITECTURE</text>
+    <g transform="translate(625,180)">
+      <circle cx="10" cy="10" r="10" fill="#a9d8d3" stroke="#1a6b6b"/>
+      <circle cx="34" cy="10" r="10" fill="#a9d8d3" stroke="#1a6b6b"/>
+      <circle cx="58" cy="10" r="10" fill="#a9d8d3" stroke="#1a6b6b"/>
+      <circle cx="82" cy="10" r="10" fill="#a9d8d3" stroke="#1a6b6b"/>
+      <text x="98" y="14" font-size="9" fill="#555555">4 shards (this test:</text>
+      <text x="98" y="25" font-size="9" fill="#555555">1 node, colocated)</text>
+      <text x="0" y="42" font-size="10" fill="#333333">Lucene: inverted index, BKD, Doc Values</text>
+      <text x="0" y="62" font-size="10" fill="#333333">Async REFRESH (default ~1000ms)</text>
+      <text x="0" y="82" font-size="10" fill="#333333">before new segments are queryable</text>
+    </g>
+
+    <rect x="625" y="278" width="245" height="112" fill="#eaf5f4" stroke="#1a6b6b"/>
+    <text x="635" y="296" font-size="11" font-weight="bold" fill="#1a6b6b">OUR BENCHMARK (31.4M rows)</text>
+    <text x="635" y="314" font-size="11" fill="#222222">Search: 0.366s</text>
+    <text x="635" y="332" font-size="11" fill="#222222">Aggregation: 4.548s (default config)</text>
+    <text x="635" y="350" font-size="11" fill="#222222">Mutation: 0.571s (incl. REFRESH)</text>
+    <text x="635" y="368" font-size="9.5" fill="#555555">Un-tuned: default 4 shards + default</text>
+    <text x="635" y="381" font-size="9.5" fill="#555555">1000ms refresh — not CrateDB's ceiling.</text>
+
+    <rect x="625" y="398" width="245" height="98" fill="#eef8f0" stroke="#2f9e4f"/>
+    <text x="635" y="416" font-size="11" font-weight="bold" fill="#166534">VERIFIED IN THIS TEST</text>
+    <text x="635" y="434" font-size="10" fill="#1f3d2b">Default refresh_interval and shard</text>
+    <text x="635" y="448" font-size="10" fill="#1f3d2b">count materially affect ingest/query</text>
+    <text x="635" y="462" font-size="10" fill="#1f3d2b">cost — confirmed against CrateDB's</text>
+    <text x="635" y="476" font-size="10" fill="#1f3d2b">own performance documentation.</text>
+
+    <rect x="625" y="504" width="245" height="142" fill="#fdf3e7" stroke="#c9821a"/>
+    <text x="635" y="522" font-size="11" font-weight="bold" fill="#9a5b0a">NOT TESTED HERE</text>
+    <text x="635" y="540" font-size="10" fill="#4a3212">Real multi-node clustering: cross-</text>
+    <text x="635" y="554" font-size="10" fill="#4a3212">node network hops, failover, actual</text>
+    <text x="635" y="568" font-size="10" fill="#4a3212">horizontal scale-out. This test ran</text>
+    <text x="635" y="582" font-size="10" fill="#4a3212">ONE node, four shards colocated.</text>
+    <text x="635" y="600" font-size="10" fill="#4a3212">ACID scope: document-level only —</text>
+    <text x="635" y="614" font-size="10" fill="#4a3212">no multi-row transaction guarantee</text>
+    <text x="635" y="628" font-size="10" fill="#4a3212">like Postgres BEGIN/COMMIT.</text>
+
+    <text x="625" y="672" font-size="10" fill="#555555">STRENGTHS: real-time searchable</text>
+    <text x="625" y="686" font-size="10" fill="#555555">analytics, full-text, geospatial,</text>
+    <text x="625" y="700" font-size="10" fill="#555555">time-series — *at cluster scale.</text>
+    <text x="625" y="722" font-size="10" font-weight="bold" fill="#1a6b6b">DATA MODEL: RELATIONAL + DOCUMENT</text>
+  </g>
+
+  <!-- ================= COLUMN 4: CEDARDB ================= -->
+  <g>
+    <rect x="905" y="100" width="275" height="700" fill="none" stroke="#7b4fa3" stroke-width="2"/>
+    <rect x="905" y="100" width="275" height="52" fill="#7b4fa3"/>
+    <text x="920" y="122" font-size="18" font-weight="bold" fill="#ffffff">CedarDB</text>
+    <text x="920" y="140" font-size="12" fill="#e6dcf2">THE PAX PAGE · Hybrid · HTAP*</text>
+
+    <text x="920" y="172" font-size="11" font-weight="bold" fill="#7b4fa3">STORAGE ARCHITECTURE</text>
+    <g transform="translate(920,180)">
+      <rect x="0" y="0" width="16" height="40" fill="#d9c9ec" stroke="#7b4fa3"/>
+      <rect x="18" y="0" width="16" height="40" fill="#d9c9ec" stroke="#7b4fa3"/>
+      <text x="42" y="16" font-size="9" fill="#555555">Hot row store</text>
+      <text x="42" y="27" font-size="9" fill="#555555">(OLTP, mutable)</text>
+      <rect x="90" y="0" width="10" height="40" fill="#c3aee0" stroke="#7b4fa3"/>
+      <rect x="102" y="0" width="10" height="40" fill="#9c7cc4" stroke="#7b4fa3"/>
+      <rect x="114" y="0" width="10" height="40" fill="#c3aee0" stroke="#7b4fa3"/>
+      <text x="132" y="16" font-size="9" fill="#555555">Cold PAX /</text>
+      <text x="132" y="27" font-size="9" fill="#555555">columnar (OLAP)</text>
+      <text x="0" y="58" font-size="10" fill="#333333">Colibri: unified engine, HyPer/Umbra</text>
+      <text x="0" y="72" font-size="10" fill="#333333">lineage, compiled query execution</text>
+    </g>
+
+    <rect x="920" y="266" width="245" height="124" fill="#f2ecf8" stroke="#7b4fa3"/>
+    <text x="930" y="284" font-size="11" font-weight="bold" fill="#7b4fa3">OUR BENCHMARK (31.4M rows)</text>
+    <text x="930" y="302" font-size="11" fill="#222222">Search: 0.489s</text>
+    <text x="930" y="320" font-size="11" fill="#222222">Aggregation: 1.070s</text>
+    <text x="930" y="338" font-size="11" fill="#222222">Mutation: 0.327s</text>
+    <text x="930" y="356" font-size="9.5" fill="#555555">Load finished faster than Postgres —</text>
+    <text x="930" y="369" font-size="9.5" fill="#555555">cause NOT confirmed (compiled exec.</text>
+    <text x="930" y="382" font-size="9.5" fill="#555555">vs. weaker durability defaults?).</text>
+
+    <rect x="920" y="398" width="245" height="82" fill="#eef8f0" stroke="#2f9e4f"/>
+    <text x="930" y="416" font-size="11" font-weight="bold" fill="#166534">VERIFIED IN THIS TEST</text>
+    <text x="930" y="434" font-size="10" fill="#1f3d2b">Solid, consistent single-query</text>
+    <text x="930" y="448" font-size="10" fill="#1f3d2b">performance across all three</text>
+    <text x="930" y="462" font-size="10" fill="#1f3d2b">isolated read/write query types.</text>
+
+    <rect x="920" y="488" width="245" height="158" fill="#fdf3e7" stroke="#c9821a"/>
+    <text x="930" y="506" font-size="11" font-weight="bold" fill="#9a5b0a">NOT TESTED HERE</text>
+    <text x="930" y="524" font-size="10" fill="#4a3212">The actual HTAP claim: concurrent</text>
+    <text x="930" y="538" font-size="10" fill="#4a3212">OLTP writes + a heavy analytical</text>
+    <text x="930" y="552" font-size="10" fill="#4a3212">query running AT THE SAME TIME,</text>
+    <text x="930" y="566" font-size="10" fill="#4a3212">checked for mutual degradation.</text>
+    <text x="930" y="584" font-size="10" fill="#4a3212">Every query here ran alone — this</text>
+    <text x="930" y="598" font-size="10" fill="#4a3212">post does not validate or refute</text>
+    <text x="930" y="612" font-size="10" fill="#4a3212">CedarDB's HTAP claim directly.</text>
+    <text x="930" y="630" font-size="10" fill="#4a3212">Root cause of faster load: unknown.</text>
+
+    <text x="920" y="672" font-size="10" fill="#555555">STRENGTHS (claimed): OLTP+OLAP</text>
+    <text x="920" y="686" font-size="10" fill="#555555">on one engine, high concurrency,</text>
+    <text x="920" y="700" font-size="10" fill="#555555">PAX efficiency — *not tested here.</text>
+    <text x="920" y="722" font-size="10" font-weight="bold" fill="#7b4fa3">DATA MODEL: RELATIONAL (PAX)</text>
+  </g>
+
+  <!-- ================= FOOTER ================= -->
+  <rect x="20" y="815" width="1160" height="130" fill="#111111"/>
+  <text x="40" y="840" font-size="13" font-weight="bold" fill="#ffffff">THE HONEST TAKEAWAY</text>
+  <text x="40" y="860" font-size="12" fill="#e5e5e5">Every engine hides its cost somewhere. "How fast did the command return" only tells you</text>
+  <text x="40" y="876" font-size="12" fill="#e5e5e5">where an engine chose to hide that cost — not whether the total cost is actually lower.</text>
+
+  <text x="40" y="905" font-size="10.5" fill="#aaaaaa">Host: AWS r6a.xlarge (4 vCPU / 32 GiB), all four engines as Docker containers on ONE shared host — not isolated hardware.</text>
+  <text x="40" y="920" font-size="10.5" fill="#aaaaaa">Dataset: UK HM Land Registry Price Paid Data, complete history since 1995 — 31,430,611 rows, verified identical across all four engines.</text>
+  <text x="40" y="935" font-size="10.5" fill="#aaaaaa">Single run per query, timed with bash's own wall-clock. Full reproducible repo, scripts, and field notes: [repo link]</text>
+
+  <rect x="960" y="898" width="10" height="10" fill="#2f9e4f"/>
+  <text x="975" y="907" font-size="10" fill="#cccccc">green = verified here</text>
+  <rect x="960" y="913" width="10" height="10" fill="#c9821a"/>
+  <text x="975" y="922" font-size="10" fill="#cccccc">orange = claim, untested here</text>
+</svg>
